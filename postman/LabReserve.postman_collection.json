@@ -1,0 +1,133 @@
+{
+  "info": {
+    "_postman_id": "1af62d92-28d5-4d72-b147-0c96ab4d501e",
+    "name": "LabReserve API",
+    "description": "Core requests for studying and testing the LabReserve REST API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "accessToken", "value": "" },
+    { "key": "equipmentId", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "ticketId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [{
+        "name": "API health",
+        "auth": { "type": "noauth" },
+        "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/health", "host": ["{{baseUrl}}"], "path": ["health"] } }
+      }]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Student login",
+          "auth": { "type": "noauth" },
+          "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "if (body.data?.accessToken) pm.collectionVariables.set('accessToken', body.data.accessToken);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"student@labreserve.dev\",\n  \"password\": \"Student@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Admin login",
+          "auth": { "type": "noauth" },
+          "event": [{ "listen": "test", "script": { "exec": ["const body = pm.response.json();", "if (body.data?.accessToken) pm.collectionVariables.set('accessToken', body.data.accessToken);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@labreserve.dev\",\n  \"password\": \"Admin@123\"\n}" },
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] }
+          }
+        },
+        {
+          "name": "Current user",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] } }
+        },
+        {
+          "name": "Refresh session",
+          "auth": { "type": "noauth" },
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] } }
+        }
+      ]
+    },
+    {
+      "name": "Equipment",
+      "item": [
+        {
+          "name": "Search equipment",
+          "event": [{ "listen": "test", "script": { "exec": ["const first = pm.response.json().data?.items?.[0];", "if (first?._id) pm.collectionVariables.set('equipmentId', first._id);"] } }],
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/equipment?search=&status=operational&limit=8", "host": ["{{baseUrl}}"], "path": ["equipment"], "query": [{ "key": "search", "value": "" }, { "key": "status", "value": "operational" }, { "key": "limit", "value": "8" }] } }
+        },
+        {
+          "name": "Equipment filters",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/equipment/filters", "host": ["{{baseUrl}}"], "path": ["equipment", "filters"] } }
+        },
+        {
+          "name": "Create equipment (admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Shimadzu UV-1900i\",\n  \"category\": \"Spectroscopy\",\n  \"laboratory\": \"Analytical Lab\",\n  \"room\": \"Room 311\",\n  \"description\": \"UV-Vis spectrophotometer for routine analysis.\",\n  \"status\": \"operational\",\n  \"imageUrl\": \"\"\n}" },
+            "url": { "raw": "{{baseUrl}}/equipment", "host": ["{{baseUrl}}"], "path": ["equipment"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create booking",
+          "event": [{ "listen": "test", "script": { "exec": ["const booking = pm.response.json().data?.booking;", "if (booking?._id) pm.collectionVariables.set('bookingId', booking._id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"equipmentId\": \"{{equipmentId}}\",\n  \"startTime\": \"2030-01-10T10:00:00.000Z\",\n  \"endTime\": \"2030-01-10T12:00:00.000Z\",\n  \"purpose\": \"Catalyst sample analysis\"\n}" },
+            "url": { "raw": "{{baseUrl}}/bookings", "host": ["{{baseUrl}}"], "path": ["bookings"] }
+          }
+        },
+        {
+          "name": "My bookings",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/bookings/mine", "host": ["{{baseUrl}}"], "path": ["bookings", "mine"] } }
+        },
+        {
+          "name": "Approve booking (admin)",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"approved\",\n  \"reviewNote\": \"Approved for supervised use.\"\n}" }, "url": { "raw": "{{baseUrl}}/bookings/{{bookingId}}/review", "host": ["{{baseUrl}}"], "path": ["bookings", "{{bookingId}}", "review"] } }
+        },
+        {
+          "name": "Cancel booking",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{}" }, "url": { "raw": "{{baseUrl}}/bookings/{{bookingId}}/cancel", "host": ["{{baseUrl}}"], "path": ["bookings", "{{bookingId}}", "cancel"] } }
+        }
+      ]
+    },
+    {
+      "name": "Maintenance",
+      "item": [
+        {
+          "name": "Report issue",
+          "event": [{ "listen": "test", "script": { "exec": ["const ticket = pm.response.json().data?.ticket;", "if (ticket?._id) pm.collectionVariables.set('ticketId', ticket._id);"] } }],
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"equipmentId\": \"{{equipmentId}}\",\n  \"title\": \"Unexpected vibration\",\n  \"description\": \"Instrument vibrates above the normal level during operation.\",\n  \"priority\": \"medium\"\n}" }, "url": { "raw": "{{baseUrl}}/maintenance", "host": ["{{baseUrl}}"], "path": ["maintenance"] } }
+        },
+        {
+          "name": "List maintenance",
+          "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/maintenance", "host": ["{{baseUrl}}"], "path": ["maintenance"] } }
+        },
+        {
+          "name": "Resolve ticket (admin)",
+          "request": { "method": "PATCH", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"resolved\",\n  \"resolutionNote\": \"Inspected and recalibrated.\"\n}" }, "url": { "raw": "{{baseUrl}}/maintenance/{{ticketId}}", "host": ["{{baseUrl}}"], "path": ["maintenance", "{{ticketId}}"] } }
+        }
+      ]
+    }
+  ]
+}
