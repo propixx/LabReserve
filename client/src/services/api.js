@@ -1,6 +1,8 @@
 import { mockRequest } from "./mockApi.js";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+// During local development Vite proxies /api to the Express server. Production
+// deployments can still provide an absolute VITE_API_URL.
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === "true";
 let accessToken = sessionStorage.getItem("labreserve_access_token") || "";
 let refreshPromise = null;

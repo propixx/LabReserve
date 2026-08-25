@@ -50,7 +50,9 @@ npm run seed
 npm run dev
 ```
 
-The client runs at `http://localhost:5173` and the API at `http://localhost:5000/api`.
+Open the client at `http://127.0.0.1:5173`. During development, Vite forwards
+same-origin `/api` requests to the API at `http://127.0.0.1:5000`, avoiding
+localhost/127.0.0.1 cookie and CORS mismatches.
 
 Seeded accounts:
 
@@ -64,6 +66,12 @@ Seeded accounts:
 ## Environment variables
 
 Copy `.env.example` to `.env` and replace the JWT secrets before using the real backend.
+On Windows, confirm the MongoDB service is running with
+`Get-Service MongoDB`; start it with `Start-Service MongoDB` if necessary.
+
+The client needs no environment variable for local development because it uses
+the Vite `/api` proxy. If the frontend and API are deployed separately, copy
+`client/.env.example` to `client/.env` and set `VITE_API_URL` to the deployed API URL.
 
 Cloudinary is optional. Without Cloudinary credentials, administrators can provide an image URL. With the three Cloudinary values configured, the equipment form can upload JPEG, PNG, or WebP images up to 5 MB through Multer.
 
